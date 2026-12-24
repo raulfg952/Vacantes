@@ -12,7 +12,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/panel.css?v=20">
+<link rel="stylesheet" href="assets/panel.css?v=22">
 <script src="https://cdn.jsdelivr.net/npm/echarts@5.5.1/dist/echarts.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
 </head>
@@ -109,7 +109,7 @@
   <!-- EVOLUCIÓN -->
   <section class="sec" id="s-evolucion">
     <div class="sec-cab revela"><div><h2><span class="num">02</span>Mes a mes</h2>
-      <p>Meses procesados: julio, agosto, octubre y noviembre de 2026 (septiembre no está procesado). <strong>Cada mes se procesó con
+      <p>Meses procesados: <span id="mesesProc"></span> (septiembre de 2026 no está procesado). <strong>Cada mes se procesó con
       una versión distinta del código</strong>: las diferencias entre meses mezclan cambios reales y cambios de método.</p></div></div>
     <div class="grid">
       <div class="card c6 revela" id="cEvo">
@@ -378,7 +378,7 @@
 
 <footer><div class="wrap" id="pie"></div></footer>
 <div class="tip" id="tip" role="tooltip"></div>
-<script src="assets/panel.js?v=20"></script>
-<script src="assets/extras.js?v=20"></script>
+<script src="assets/panel.js?v=22"></script>
+<script src="assets/extras.js?v=22"></script>
 </body>
 </html>
