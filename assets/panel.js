@@ -304,11 +304,8 @@ function pintarKpis() {
       sub: c && c.n === '<10' ? 'menos de 10' : (D.con_exclusiones && n === num(k.ofertas) ? `${NF.format(k.finales_antes_exclusiones)} finales, ${NF.format(k.finales_antes_exclusiones - k.ofertas)} excluidas` : nFiltro()), hero: true },
     { id: 'p', lbl: 'Portales', v: k.num_portales, f: x => NF.format(Math.round(x)), sub: 'con ofertas este mes' },
     { id: 'e', lbl: 'Empresas', v: c ? num(c.empresas) : null, f: x => NF.format(Math.round(x)), sub: 'distintas que publican (con nombre)' },
-    { id: 'a', lbl: 'Solo de agregadores', v: c && c.tipo ? pctDe(c.tipo.agregador, n) : null, f: x => NF1.format(x) + ' %', sub: 'ninguna copia en portal directo' },
     { id: 's', lbl: 'Salario mediano', v: c && c.sal ? c.sal.med ?? null : null, f: x => NF.format(Math.round(x / 100) * 100) + ' €', sub: 'bruto anual, de las que lo dicen' },
-    { id: 'i', lbl: 'Indefinidos', v: c && c.contrato ? pctDe(c.contrato['Indefinido'], n - (num(c.contrato['Sin dato']) || 0)) : null, f: x => NF1.format(x) + ' %', sub: 'de las que dicen el contrato' },
-    { id: 'w', lbl: 'Publican salario', v: c && c.sal ? pctDe(c.sal.n, n) : null, f: x => NF1.format(x) + ' %', sub: 'de todas las ofertas' },
-  ];
+    { id: 'i', lbl: 'Indefinidos', v: c && c.contrato ? pctDe(c.contrato['Indefinido'], n - (num(c.contrato['Sin dato']) || 0)) : null, f: x => NF1.format(x) + ' %', sub: 'de las que dicen el contrato' },  ];
   const caja = $('#kpis');
   if (!caja.children.length) {
     items.forEach(it => {
@@ -520,11 +517,12 @@ function descargas(cardId, cols, filas) {
 // 02 Evolución
 // ---------------------------------------------------------------------------
 function pintarEvolucion() {
+  $('#mesesProc').textContent = new Intl.ListFormat('es').format(MESES.map(m => nombreMes(m.mes)));
   let titulo = 'Ofertas únicas por mes', valor = e => num(e.ofertas);
   if (S.ccaa !== '*') { titulo = `Ofertas en ${S.ccaa}`; valor = e => num((e.ccaa || {})[S.ccaa]); }
   else if (S.area !== '*') { titulo = `Ofertas de ${S.area}`; valor = e => num((e.areas || {})[S.area]); }
   $('#tEvo').textContent = titulo;
-  $('#dEvo').textContent = 'Noviembre: solo las que cuentan (sin exclusiones R0-R6). Filtros de comunidad o área; el resto no aplica.';
+  $('#dEvo').textContent = 'Desde noviembre de 2026, solo las que cuentan (sin las excluidas R0-R6). Filtros de comunidad o área; el resto no aplica.';
   const g = graf('gEvo');
   g.setOption(base({
     grid: { left: 8, right: 16, top: 28, bottom: 8, containLabel: true },
@@ -550,7 +548,7 @@ function pintarEvolucion() {
     tooltip: Object.assign(base().tooltip, { trigger: 'axis', axisPointer: { type: 'line', lineStyle: { color: C.axis } },
       formatter: ps => { const e = EVOL[ps[0].dataIndex];
         return `<div style="font-weight:600">${nombreMes(e.mes)}</div>` + tipFila(C.s[0], f(ps[0].value), nombres[ind]) +
-          (NO_COMPARABLE.has(e.mes) ? `<div style="max-width:240px;white-space:normal;color:${C.muted};font-size:12px;margin-top:4px">Código antiguo: no comparable con octubre y noviembre.</div>` : ''); } }),
+          (NO_COMPARABLE.has(e.mes) ? `<div style="max-width:240px;white-space:normal;color:${C.muted};font-size:12px;margin-top:4px">Código antiguo: no comparable con los meses desde octubre.</div>` : ''); } }),
     xAxis: ejeCat({ data: EVOL.map(e => mesCorto(e.mes)), boundaryGap: true }),
     // el eje empieza siempre en 0: con un eje recortado, un cambio pequeño parece enorme
     yAxis: ejeVal({ min: 0, axisLabel: { color: C.muted, fontSize: 11, formatter: v => ind === 'salario_mediano' ? ejeNum(v) : v + ' %' } }),
@@ -561,7 +559,7 @@ function pintarEvolucion() {
       label: { show: true, position: 'top', distance: 8, color: C.ink2, fontSize: 11, formatter: p => p.value == null ? '' : f(p.value) } }],
   }), true);
   $('#pieEvoInd').textContent = 'Puntos huecos: julio y agosto, procesados con código antiguo (otra estandarización del salario, ' +
-    'sin exclusiones ni filtro de 60 días). No son comparables con octubre y noviembre.';
+    'sin exclusiones ni filtro de 60 días). No son comparables con los meses desde octubre.';
   tabla('cEvoInd', ['Mes', nombres[ind]], EVOL.map(e => [nombreMes(e.mes), f(e[ind])]));
 }
 
@@ -1175,7 +1173,7 @@ function pintarMetodo() {
   const items = [];
   if (D.aviso) items.push(`${nombreMes(S.mes)}: ${D.aviso}`);
   items.push('Cada mes se procesó con una versión distinta del código: las comparaciones entre meses mezclan cambios reales y de método.');
-  items.push('Agosto y octubre no tienen exclusiones R0-R6; noviembre cuenta solo las ofertas que no están excluidas.');
+  items.push('Julio, agosto y octubre no tienen exclusiones R0-R6; desde noviembre se cuentan solo las ofertas no excluidas.');
   items.push('Solo agregados: recuentos de 1 a 9 se publican como «<10»; medianas de salario solo con 30 ofertas o más; rankings con 50 ofertas o más y el texto normalizado.');
   items.push('No se publica ninguna oferta, URL, identificador, descripción ni título literal. Los datos se generan en local y solo se suben estos JSON.');
   items.push('El área de trabajo es una clasificación aproximada por palabras clave del título y la categoría del portal (no es la CNO).');
@@ -1192,11 +1190,7 @@ function pintarMetodo() {
 function segPulsado(sel, v) { $$(sel + ' button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === v))); }
 function pintarTodo() {
   leerColores();
-  const aviso = $('#aviso'); aviso.textContent = '';
-  if (D.aviso) {
-    aviso.innerHTML = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 9v4M12 17h.01M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>';
-    aviso.appendChild(el('div', {}, `${nombreMes(S.mes)}. ${D.aviso}`));
-  }
+  // el aviso de cada mes ya no va en un recuadro arriba: queda en «Avisos» de la metodología
   const tareas = [pintarKpis, pintarMapa, pintarMuni, pintarEvolucion, pintarSemanas, pintarEmbudo, pintarSankey, pintarPortales,
     pintarAgregadores, pintarCondiciones, pintarCruce, pintarBurbujas, pintarArbol, pintarSankeyMod, pintarTipica, pintarSalarios,
     pintarRango, pintarPide, pintarMovimientos, pintarPosiciones, pintarVida, pintarCalidad, pintarMetodo, pintarFlujo];
